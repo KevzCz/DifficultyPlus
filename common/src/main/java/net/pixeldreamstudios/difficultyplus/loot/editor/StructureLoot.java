@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
+import net.minecraft.FileUtil;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -132,7 +133,11 @@ public final class StructureLoot {
         if (id == null || !visitedTemplates.add(id)) {
             return;
         }
-        Resource resource = resources.getResource(TEMPLATES.idToFile(id)).orElse(null);
+        ResourceLocation file = TEMPLATES.idToFile(id);
+        if (FileUtil.decomposePath(file.getPath()).result().isEmpty()) {
+            return;
+        }
+        Resource resource = resources.getResource(file).orElse(null);
         if (resource == null) {
             return;
         }
