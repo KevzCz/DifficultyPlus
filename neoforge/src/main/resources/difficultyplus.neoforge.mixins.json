@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "net.pixeldreamstudios.difficultyplus.neoforge.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": [
+    "LootModifierRuleMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

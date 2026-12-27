@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "package": "net.pixeldreamstudios.difficultyplus.mixin.emi",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "client": [
+    "SlotWidgetMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

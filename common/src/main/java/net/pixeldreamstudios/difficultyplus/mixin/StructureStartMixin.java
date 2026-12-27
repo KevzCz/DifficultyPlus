@@ -111,7 +111,8 @@ public class StructureStartMixin implements StructureLevelAccess {
 
         boolean hasLevel = difficultyplus$level != StructureLevelAccess.NONE;
         if (!hasLevel && difficultyplus$salt == 0 && difficultyplus$source == null
-                && difficultyplus$refreshedAt == 0L && difficultyplus$placements == null) {
+                && difficultyplus$refreshedAt == 0L && difficultyplus$placements == null
+                && difficultyplus$bias == 0 && difficultyplus$pierce == 0) {
             return;
         }
         CompoundTag ours = new CompoundTag();

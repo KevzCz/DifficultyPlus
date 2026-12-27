@@ -20,6 +20,8 @@ import net.pixeldreamstudios.difficultyplus.internal.level.LevelStore;
 import net.pixeldreamstudios.difficultyplus.internal.level.StructureLevelAccess;
 import net.pixeldreamstudios.difficultyplus.internal.zone.StructureLookup;
 import net.pixeldreamstudios.difficultyplus.internal.zone.ZoneResolver;
+import net.pixeldreamstudios.difficultyplus.network.DPNetwork;
+import net.pixeldreamstudios.difficultyplus.network.OpenEditorPayload;
 import java.util.Optional;
 
 public final class LevelCommands {
@@ -52,6 +54,7 @@ public final class LevelCommands {
                                                 DiagnosticsCommand.clearCooldown(
                                                         context.getSource())))))
                 .then(ItemLevelCommands.node())
+                .then(Commands.literal("editor").executes(LevelCommands::openEditor))
                 .then(Commands.literal("debug").executes(LevelCommands::toggleDebug))
                 .then(Commands.literal("sweepmarkers").executes(LevelCommands::sweepMarkers));
         dispatcher.register(root);
@@ -63,6 +66,16 @@ public final class LevelCommands {
         source.sendSuccess(() -> Component.literal(
                 "Removed " + removed + " leftover marker(s)."), true);
         return removed;
+    }
+
+    private static int openEditor(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        ServerPlayer player = source.getPlayer();
+        if (player == null || !DPNetwork.send(player, new OpenEditorPayload())) {
+            source.sendFailure(Component.translatable("commands.difficultyplus.editor.no_client"));
+            return 0;
+        }
+        return 1;
     }
 
     private static int toggleDebug(CommandContext<CommandSourceStack> context) {
@@ -122,7 +135,7 @@ public final class LevelCommands {
             access.difficultyplus$setSalt(access.difficultyplus$salt() + 1);
             access.difficultyplus$setLevel(StructureLevelAccess.NONE);
             access.difficultyplus$setSource(StructureLevelAccess.SOURCE_REROLL);
-            invalidate(level, key);
+            invalidate(level, start);
             source.sendSuccess(() -> Component.literal("Rerolled " + key.structureId()), true);
             return 1;
         });
@@ -136,7 +149,7 @@ public final class LevelCommands {
             access.difficultyplus$setSalt(0);
             access.difficultyplus$setSource(null);
             LevelStore.get(level).forget(key);
-            invalidate(level, key);
+            invalidate(level, start);
             source.sendSuccess(() -> Component.literal("Cleared override on " + key.structureId()), true);
             return 1;
         });
@@ -148,7 +161,7 @@ public final class LevelCommands {
             access.difficultyplus$setLevel(value);
             access.difficultyplus$setSource(origin);
             LevelStore.get(level).index(key, value);
-            invalidate(level, key);
+            invalidate(level, start);
             source.sendSuccess(() -> Component.literal(
                     "Set " + key.structureId() + " to level " + value
                             + " (affects newly spawned mobs)"), true);
@@ -175,9 +188,8 @@ public final class LevelCommands {
         return action.run(level, pos, start.get(), key);
     }
 
-    private static void invalidate(ServerLevel level, StructureKey key) {
-        BlockPos center = key.centerPos();
-        level.getChunk(center).setUnsaved(true);
+    private static void invalidate(ServerLevel level, StructureStart start) {
+        StructureLookup.markUnsaved(level, start);
         ZoneResolver.invalidate();
     }
 

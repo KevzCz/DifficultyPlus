@@ -12,6 +12,7 @@ public final class DifficultyPlusFabric implements ModInitializer {
 
         ServerLifecycleEvents.SERVER_STARTED.register(DifficultyPlus::onServerStarted);
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> DifficultyPlus.onDataReloaded());
+        ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> DifficultyPlus.onDataSent(player));
         CommandRegistrationCallback.EVENT.register(
                 (dispatcher, registry, environment) -> DifficultyPlus.registerCommands(dispatcher));
     }

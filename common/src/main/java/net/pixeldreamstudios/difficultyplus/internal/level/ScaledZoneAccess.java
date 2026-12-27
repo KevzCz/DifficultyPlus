@@ -1,5 +1,7 @@
 package net.pixeldreamstudios.difficultyplus.internal.level;
 
+import net.minecraft.core.GlobalPos;
+
 public interface ScaledZoneAccess {
     int NO_LEVEL = Integer.MIN_VALUE;
 
@@ -14,4 +16,8 @@ public interface ScaledZoneAccess {
     String difficultyplus$scaledZoneMatch();
 
     void difficultyplus$setScaledZoneMatch(String match);
+
+    GlobalPos difficultyplus$spawnPlace();
+
+    void difficultyplus$setSpawnPlace(GlobalPos place);
 }

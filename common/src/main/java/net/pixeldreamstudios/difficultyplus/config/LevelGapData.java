@@ -69,9 +69,28 @@ public class LevelGapData {
         public Half attacker_above = new Half(true, 0.10f, 0f);
     }
 
+    public enum Curve {
+        LOGARITHMIC {
+            @Override
+            float grow(int levels) {
+                return (float) Math.log1p(levels);
+            }
+        },
+        LINEAR {
+            @Override
+            float grow(int levels) {
+                return levels;
+            }
+        };
+
+        abstract float grow(int levels);
+    }
+
     public static class Half {
 
         public boolean enabled;
+
+        public Curve curve = Curve.LOGARITHMIC;
 
         public float dealt_per_level;
 
@@ -95,10 +114,23 @@ public class LevelGapData {
             return enabled && (dealt_per_level != 0f || taken_per_level != 0f);
         }
 
+        public Curve curveOrDefault() {
+            return curve == null ? Curve.LOGARITHMIC : curve;
+        }
+
+        public float factor(int gap, float rate) {
+            return curveOrDefault().grow(Math.abs(gap)) * rate;
+        }
+
         public float clamp(float multiplier) {
             float low = min_multiplier <= 0f ? 0.05f : min_multiplier;
             float high = max_multiplier <= low ? low : max_multiplier;
             return Math.max(low, Math.min(high, multiplier));
+        }
+
+        public float multiplier(int gap, float rate, boolean raises) {
+            float factor = factor(gap, rate);
+            return clamp(raises ? 1f + factor : 1f - factor);
         }
     }
 

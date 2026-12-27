@@ -8,6 +8,7 @@ import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.registry.ReloadListenerRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
@@ -20,11 +21,16 @@ import net.pixeldreamstudios.difficultyplus.internal.damage.ConfigResistanceProv
 import net.pixeldreamstudios.difficultyplus.internal.damage.LevelGapResistance;
 import net.pixeldreamstudios.difficultyplus.internal.effect.BuiltInEffects;
 import net.pixeldreamstudios.difficultyplus.internal.level.BuiltInResolvers;
+import net.pixeldreamstudios.difficultyplus.internal.level.DeferredScaling;
 import net.pixeldreamstudios.difficultyplus.internal.structure.OwnershipStamp;
 import net.pixeldreamstudios.difficultyplus.internal.structure.PlacementTracker;
 import net.pixeldreamstudios.difficultyplus.internal.structure.RefreshQueue;
 import net.pixeldreamstudios.difficultyplus.internal.zone.ZoneChunkSync;
 import net.pixeldreamstudios.difficultyplus.internal.zone.ZoneTable;
+import net.pixeldreamstudios.difficultyplus.loot.LootRuleReloadListener;
+import net.pixeldreamstudios.difficultyplus.loot.LootRules;
+import net.pixeldreamstudios.difficultyplus.loot.TableNesting;
+import net.pixeldreamstudios.difficultyplus.loot.editor.StructureLoot;
 import net.pixeldreamstudios.difficultyplus.network.DPNetwork;
 import net.pixeldreamstudios.difficultyplus.item.DPItems;
 import net.pixeldreamstudios.difficultyplus.item.bias.BiasReloadListener;
@@ -110,18 +116,33 @@ public final class DifficultyPlus {
 
         LifecycleEvent.SERVER_STOPPING.register(server -> RefreshQueue.abandonAll());
         LifecycleEvent.SERVER_LEVEL_UNLOAD.register(RefreshQueue::abandon);
+        LifecycleEvent.SERVER_LEVEL_UNLOAD.register(DeferredScaling::forget);
 
         DPNetwork.registerServer();
+        DPNetwork.registerRequests();
         PlayerEvent.PLAYER_JOIN.register(ZoneChunkSync::onJoin);
         PlayerEvent.PLAYER_QUIT.register(ZoneChunkSync::onLeave);
         PlayerEvent.PLAYER_QUIT.register(player -> PlayerLevelSync.forget(player.getUUID()));
         DPItems.register();
         ReloadListenerRegistry.register(PackType.SERVER_DATA, new BiasReloadListener(),
                 ResourceLocation.fromNamespaceAndPath(MOD_ID, "biases"));
+        ReloadListenerRegistry.register(PackType.SERVER_DATA, new LootRuleReloadListener(),
+                ResourceLocation.fromNamespaceAndPath(MOD_ID, "loot_rules"));
     }
 
     public static void onDataReloaded() {
         ZoneResolver.invalidate();
+        LootRules.forgetTables();
+        TableNesting.forget();
+        StructureLoot.forget();
+    }
+
+    public static void onDataSent(ServerPlayer player) {
+        DPNetwork.sendLootRules(player);
+    }
+
+    public static boolean mayEdit(ServerPlayer player) {
+        return player.hasPermissions(Commands.LEVEL_GAMEMASTERS);
     }
 
     public static void onServerStarted(MinecraftServer startedServer) {

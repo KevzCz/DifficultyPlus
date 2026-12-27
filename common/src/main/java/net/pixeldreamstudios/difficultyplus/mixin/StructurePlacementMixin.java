@@ -7,7 +7,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
-import net.pixeldreamstudios.difficultyplus.internal.structure.PlacementScope;
+import net.pixeldreamstudios.difficultyplus.internal.TaskScope;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -20,13 +20,13 @@ public class StructurePlacementMixin {
     private void difficultyplus$open(WorldGenLevel level, StructureManager structureManager,
                                      ChunkGenerator generator, RandomSource random,
                                      BoundingBox box, ChunkPos chunkPos, CallbackInfo ci) {
-        PlacementScope.push();
+        TaskScope.STRUCTURE_PLACEMENT.push();
     }
 
     @Inject(method = "placeInChunk", at = @At("RETURN"))
     private void difficultyplus$close(WorldGenLevel level, StructureManager structureManager,
                                       ChunkGenerator generator, RandomSource random,
                                       BoundingBox box, ChunkPos chunkPos, CallbackInfo ci) {
-        PlacementScope.pop();
+        TaskScope.STRUCTURE_PLACEMENT.pop();
     }
 }

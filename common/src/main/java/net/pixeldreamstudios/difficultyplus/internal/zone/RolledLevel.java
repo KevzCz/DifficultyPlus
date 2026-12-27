@@ -4,11 +4,11 @@ import net.dungeon_difficulty.config.Config;
 import net.dungeon_difficulty.logic.Difficulty;
 import net.dungeon_difficulty.logic.PatternMatching;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
-import net.pixeldreamstudios.difficultyplus.api.StructureKey;
 import net.pixeldreamstudios.difficultyplus.config.DistanceScaling;
 import net.pixeldreamstudios.difficultyplus.config.ZoneData;
 import net.pixeldreamstudios.difficultyplus.internal.ConfigAccess;
@@ -49,7 +49,7 @@ public final class RolledLevel {
                         ? 0
                         : scaling.addedFor(level.getSharedSpawnPos(), pos);
                 int shifted = Math.max(0, difficulty.level() + bonus);
-                recordOrigin(difficulty.type().name, shifted, null);
+                recordOrigin(difficulty.type().name, shifted, null, GlobalPos.of(level.dimension(), pos));
                 if (bonus == 0) {
                     return difficulty;
                 }
@@ -57,14 +57,14 @@ public final class RolledLevel {
                         Math.max(0, difficulty.entityLevel() + bonus),
                         Math.max(0, difficulty.rewardLevel() + bonus));
             }
-            Optional<StructureKey> key = StructureLookup.keyAt(level, pos, matchedId);
+            Optional<LocatedStructure> structure = StructureLookup.matchingAt(level, pos, matchedId);
             rolled = LevelRoll.resolve(
-                    level, pos, difficulty.type().name, difficulty.level(), key, matchedId);
+                    level, pos, difficulty.type().name, difficulty.level(), structure, matchedId);
 
             reference = referenceFor(level, pos, matchedId);
         }
 
-        recordOrigin(difficulty.type().name, rolled, result.matchId());
+        recordOrigin(difficulty.type().name, rolled, result.matchId(), GlobalPos.of(level.dimension(), pos));
 
         if (rolled == difficulty.level()) {
             DifficultyPlus.debug(() -> String.format(
@@ -119,16 +119,16 @@ public final class RolledLevel {
         if (matchedId == null) {
             return difficulty.level();
         }
-        Optional<StructureKey> key = StructureLookup.keyAt(level, pos, matchedId);
+        Optional<LocatedStructure> structure = StructureLookup.matchingAt(level, pos, matchedId);
         return LevelRoll.resolve(
-                level, pos, difficulty.type().name, difficulty.level(), key, matchedId);
+                level, pos, difficulty.type().name, difficulty.level(), structure, matchedId);
     }
 
     private static String goalOf(PatternMatching.DifficultySearchResult result) {
         return ScalingEntity.current() != null ? "ENTITY" : "OTHER";
     }
 
-    private static void recordOrigin(String difficultyName, int level, ResourceLocation matchedId) {
+    private static void recordOrigin(String difficultyName, int level, ResourceLocation matchedId, GlobalPos place) {
         LivingEntity entity = ScalingEntity.current();
         if (entity == null) {
             return;
@@ -137,6 +137,7 @@ public final class RolledLevel {
         access.difficultyplus$setScaledZone(difficultyName);
         access.difficultyplus$setScaledZoneLevel(level);
         access.difficultyplus$setScaledZoneMatch(matchedId == null ? null : matchedId.toString());
+        access.difficultyplus$setSpawnPlace(place);
     }
 
     private static Config.EntityMatcher matchedEntity(ServerLevel level, Difficulty difficulty) {

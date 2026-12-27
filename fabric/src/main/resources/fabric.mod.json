@@ -21,13 +21,17 @@
     "journeymap": [
       "net.pixeldreamstudios.difficultyplus.compat.journeymap.DifficultyPlusJourneyMap"
     ],
+    "emi": [
+      "net.pixeldreamstudios.difficultyplus.compat.emi.DifficultyPlusEmi"
+    ],
     "modmenu": [
       "net.pixeldreamstudios.difficultyplus.fabric.DifficultyPlusModMenu"
     ]
   },
   "mixins": [
     "difficultyplus.mixins.json",
-    "difficultyplus.xaero.mixins.json"
+    "difficultyplus.xaero.mixins.json",
+    "difficultyplus.emi.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.19.3",
@@ -38,7 +42,8 @@
     "dungeon_difficulty": ">=3.6"
   },
   "suggests": {
-    "cloth-config": "*",
+    "emi": "*",
+    "emi_loot": "*",
     "modmenu": "*"
   }
 }

@@ -1,3 +1,11 @@
-- Fixed losing zone data on xaero maps
-- Fixed the zone colors and overlay opacity on Xaero's maps
-- Fixed singleplayer worlds with the same name sharing one zone map
+- Added loot rules: you now are able to make items appear/disappear/replaced depending on the levels (drop chances, etc...)
+- EMI (optional): a Loot by Level category with a page for every rule
+- EMI Loot (optional): items affected by a rule get a mark and a tooltip on EMI Loot pages
+- Remade config screen
+- Cloth Config is no longer needed
+- New level gap options
+- Fixed worlds freezing for good while exploring: mobs that arrive with a loading chunk are now scaled at the end of the tick, not in the middle of the loading
+- Picking a level no longer loads a far away chunk at the zone's centre
+- Rerolling or setting the level of a structure now works when the middle of the structure is empty
+- Fixed the Amethyst of Inheritance refusing unbreakable gear, and it now clears leftover scaling from them first so the old bonus doesn't stack with the new level
+- Fixed level commands and relic rerolls sometimes not being saved for large structures

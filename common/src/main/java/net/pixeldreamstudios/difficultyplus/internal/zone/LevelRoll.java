@@ -55,7 +55,7 @@ public final class LevelRoll {
                               BlockPos pos,
                               String difficultyName,
                               int configuredLevel,
-                              Optional<StructureKey> key,
+                              Optional<LocatedStructure> matched,
                               ResourceLocation matchedId) {
         Optional<StructureStart> start = StructureLookup.startAt(level, pos);
         int bias = start.map(s -> ((StructureLevelAccess) (Object) s).difficultyplus$bias())
@@ -85,8 +85,8 @@ public final class LevelRoll {
             return Math.max(0, min);
         }
 
-        StructureKey rollKey = key
-                .or(() -> StructureLookup.enclosing(level, pos))
+        Optional<LocatedStructure> structure = matched.or(() -> StructureLookup.enclosing(level, pos));
+        StructureKey rollKey = structure.map(LocatedStructure::key)
                 .orElseGet(() -> regionKey(level, pos, matchedId, range));
 
         final int finalMin = min;
@@ -94,8 +94,8 @@ public final class LevelRoll {
         DifficultyPlus.debug(() -> String.format(
                 "  key @ %d,%d,%d  source=%s  keyId=%s  keyCentre=%s  window=%d..%d",
                 pos.getX(), pos.getY(), pos.getZ(),
-                key.isPresent() ? "zone-structure"
-                        : StructureLookup.enclosing(level, pos).isPresent() ? "enclosing-structure"
+                matched.isPresent() ? "zone-structure"
+                        : structure.isPresent() ? "enclosing-structure"
                         : range.biome_fill && BiomePatch.isResolved(BiomePatch.peek(level,
                                 new ChunkPos(pos.getX() >> 4, pos.getZ() >> 4)))
                                 ? "biome-patch" : "region-grid",
@@ -104,7 +104,7 @@ public final class LevelRoll {
 
         StructureContext context = new StructureContext(
                 level, rollKey, rollKey.centerPos(), difficultyName,
-                configuredLevel, min, max);
+                configuredLevel, min, max, structure.map(LocatedStructure::start));
 
         int resolved = configuredLevel;
         for (LevelResolver resolver : DifficultyPlusInternals.levelResolvers()) {

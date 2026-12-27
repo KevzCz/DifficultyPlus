@@ -2,6 +2,7 @@ package net.pixeldreamstudios.difficultyplus.item;
 
 import net.dungeon_difficulty.logic.ItemScaling;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -68,7 +69,7 @@ public class InheritanceGemItem extends GemItem {
     }
 
     private static void give(ServerPlayer player, ItemStack gem, ItemStack target, int level) {
-        if (!target.isDamageableItem() && !ItemScaling.isScaled(target)) {
+        if (!target.has(DataComponents.MAX_DAMAGE) && !ItemScaling.isScaled(target)) {
             refuse(player, "not_gear");
             return;
         }
@@ -77,6 +78,7 @@ public class InheritanceGemItem extends GemItem {
             refuse(player, "already_higher");
             return;
         }
+        LostScaling.clear(target);
         ItemScaling.rescale(target, level);
         gem.shrink(1);
         play(player, SoundEvents.AMETHYST_BLOCK_CHIME, GIVE_VOLUME, GIVE_PITCH);

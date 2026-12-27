@@ -3,6 +3,7 @@ package net.pixeldreamstudios.difficultyplus.internal.level;
 import net.dungeon_difficulty.config.Config;
 import net.dungeon_difficulty.logic.Difficulty;
 import net.dungeon_difficulty.logic.PatternMatching;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,6 +48,7 @@ public final class OwnedMobLevels {
         access.difficultyplus$setScaledZone(difficulty.type().name);
         access.difficultyplus$setScaledZoneLevel(summoned);
         access.difficultyplus$setScaledZoneMatch(null);
+        access.difficultyplus$setSpawnPlace(GlobalPos.of(level.dimension(), entity.blockPosition()));
         DifficultyPlus.debug(() -> String.format("summon %s set to level %d as %s (zone %s level %d)",
                 entity.getType().getDescriptionId(), summoned, difficulty.type().name, zone.type().name, zone.level()));
         return new PatternMatching.DifficultySearchResult(difficulty, result.locationData(), result.match());

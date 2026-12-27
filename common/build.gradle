@@ -18,7 +18,5 @@ dependencies {
 
     compileOnly("info.journeymap:journeymap-api-common:$rootProject.journeymap_api_version") { transitive = false }
 
-    modCompileOnly("me.shedaniel.cloth:cloth-config-fabric:$rootProject.cloth_config_version") {
-        exclude(group: "net.fabricmc.fabric-api")
-    }
+    modCompileOnly("maven.modrinth:emi:$rootProject.emi_version") { transitive = false }
 }

@@ -1,15 +1,15 @@
 package net.pixeldreamstudios.difficultyplus.neoforge;
 
 import net.pixeldreamstudios.difficultyplus.client.DifficultyPlusClient;
-import net.pixeldreamstudios.difficultyplus.client.config.DifficultyPlusConfigScreen;
+import net.pixeldreamstudios.difficultyplus.client.settings.SettingsScreen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -31,6 +31,9 @@ public final class DifficultyPlusNeoForge {
             }
         });
 
+        NeoForge.EVENT_BUS.addListener(OnDatapackSyncEvent.class,
+                event -> event.getRelevantPlayers().forEach(DifficultyPlus::onDataSent));
+
         if (FMLEnvironment.dist == Dist.CLIENT) {
             DifficultyPlusClient.init();
             NeoForgeConfigScreen.register(container);
@@ -41,11 +44,8 @@ public final class DifficultyPlusNeoForge {
         private NeoForgeConfigScreen() {}
 
         static void register(ModContainer container) {
-            if (!ModList.get().isLoaded("cloth_config")) {
-                return;
-            }
             container.registerExtensionPoint(IConfigScreenFactory.class,
-                    (ignored, parent) -> DifficultyPlusConfigScreen.create(parent));
+                    (ignored, parent) -> SettingsScreen.create(parent));
         }
     }
 }

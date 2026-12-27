@@ -237,7 +237,7 @@ public final class DiagnosticsCommand {
             source.sendSuccess(() -> Component.literal("No cooldown was set."), false);
             return 0;
         }
-        level.getChunk(start.get().getBoundingBox().getCenter()).setUnsaved(true);
+        StructureLookup.markUnsaved(level, start.get());
         source.sendSuccess(() -> Component.literal("Refresh cooldown cleared."), true);
         return 1;
     }

@@ -5,7 +5,6 @@ import net.pixeldreamstudios.difficultyplus.api.DifficultyPlusAPI;
 import net.pixeldreamstudios.difficultyplus.api.LevelResolver;
 import net.pixeldreamstudios.difficultyplus.api.StructureContext;
 import net.pixeldreamstudios.difficultyplus.internal.zone.LevelRoll;
-import net.pixeldreamstudios.difficultyplus.internal.zone.StructureLookup;
 
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -22,8 +21,7 @@ public final class BuiltInResolvers {
 
         @Override
         public OptionalInt resolve(StructureContext context) {
-            Optional<StructureStart> start =
-                    StructureLookup.startAt(context.level(), context.origin());
+            Optional<StructureStart> start = context.start();
             if (start.isEmpty()) {
                 return OptionalInt.empty();
             }
@@ -45,7 +43,7 @@ public final class BuiltInResolvers {
 
         @Override
         public OptionalInt resolve(StructureContext context) {
-            long salt = StructureLookup.startAt(context.level(), context.origin())
+            long salt = context.start()
                     .map(start -> (long) ((StructureLevelAccess) (Object) start).difficultyplus$salt())
                     .orElse(0L);
             long seed = context.level().getSeed() + salt * -7046029254386353131L;

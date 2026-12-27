@@ -3,6 +3,9 @@ package net.pixeldreamstudios.difficultyplus.api;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+
+import java.util.Optional;
 
 public record StructureContext(ServerLevel level,
                                StructureKey key,
@@ -10,7 +13,8 @@ public record StructureContext(ServerLevel level,
                                String difficulty,
                                int configured,
                                int min,
-                               int max) {
+                               int max,
+                               Optional<StructureStart> start) {
 
     public boolean isRanged() {
         return max > min;

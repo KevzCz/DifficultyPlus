@@ -41,15 +41,14 @@ versionRange = "[3.6,)"
 ordering = "AFTER"
 side = "BOTH"
 
-[[dependencies.difficultyplus]]
-modId = "cloth_config"
-type = "optional"
-versionRange = "[15.0,)"
-ordering = "AFTER"
-side = "CLIENT"
-
 [[mixins]]
 config = "difficultyplus.mixins.json"
 
 [[mixins]]
 config = "difficultyplus.xaero.mixins.json"
+
+[[mixins]]
+config = "difficultyplus.neoforge.mixins.json"
+
+[[mixins]]
+config = "difficultyplus.emi.mixins.json"

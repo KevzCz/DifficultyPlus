@@ -14,6 +14,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.pixeldreamstudios.difficultyplus.api.StructureKey;
+import net.pixeldreamstudios.difficultyplus.internal.TaskScope;
 
 import java.util.Optional;
 
@@ -28,7 +29,7 @@ public final class OwnershipStamp {
         if (entity instanceof Player || !(level instanceof ServerLevel serverLevel)) {
             return EventResult.pass();
         }
-        if (!PlacementScope.active()) {
+        if (!TaskScope.STRUCTURE_PLACEMENT.active()) {
             return EventResult.pass();
         }
         StructureOwnerAccess access = (StructureOwnerAccess) entity;

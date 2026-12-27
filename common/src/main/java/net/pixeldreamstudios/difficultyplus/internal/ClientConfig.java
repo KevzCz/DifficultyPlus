@@ -26,6 +26,11 @@ public final class ClientConfig {
         return data;
     }
 
+    public static void replace(ClientData replacement) {
+        data = replacement;
+        save();
+    }
+
     public static void save() {
         Path file = file();
         if (file == null || data == null) {

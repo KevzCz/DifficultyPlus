@@ -1,6 +1,7 @@
 package net.pixeldreamstudios.difficultyplus.internal;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -85,6 +86,13 @@ public final class DifficultyPlusInternals {
                 zone,
                 access.difficultyplus$scaledZoneLevel(),
                 access.difficultyplus$scaledZoneMatch()));
+    }
+
+    public static Optional<GlobalPos> spawnPlaceOf(LivingEntity entity) {
+        if (entity == null) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(((ScaledZoneAccess) entity).difficultyplus$spawnPlace());
     }
 
     public static List<DifficultyPlusAPI.ResistanceInfo> resistancesOf(LivingEntity entity) {

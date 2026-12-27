@@ -4,16 +4,15 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "client": [
-    "client.BaseListEntryAccessor",
     "client.CastPoseMixin",
     "client.ClientDisconnectMixin",
     "client.HideHeldItemMixin",
-    "client.MultiElementListEntryAccessor",
     "client.SocketFlashMixin"
   ],
   "mixins": [
     "AnnouncementLabelMixin",
     "ChunkSendMixin",
+    "ChunkTaskMixin",
     "ConfigMixin",
     "DifficultyChoiceMixin",
     "DifficultyResultMixin",
@@ -28,8 +27,10 @@
     "LevelGapDamageMixin",
     "LivingEntityDamageMixin",
     "LivingEntityZoneMixin",
+    "LootContextMixin",
     "LootOriginMixin",
     "LootTableFillMixin",
+    "LootTableRuleMixin",
     "NaturalSpawnerMixin",
     "MarkerSaveMixin",
     "PlayerCastingMixin",
@@ -38,7 +39,14 @@
     "StructurePlacementMixin",
     "StructurePiecesMixin",
     "StructureStartMixin",
-    "ZoneMixin"
+    "TrialSpawnerLootMixin",
+    "ZoneMixin",
+    "loot.CompositeEntryAccessor",
+    "loot.LootItemAccessor",
+    "loot.LootPoolAccessor",
+    "loot.LootTableAccessor",
+    "loot.NestedLootTableAccessor",
+    "loot.TagEntryAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

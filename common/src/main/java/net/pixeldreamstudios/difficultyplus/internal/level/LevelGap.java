@@ -91,8 +91,7 @@ public final class LevelGap {
             return 1f;
         }
 
-        float factor = (float) (Math.log1p(Math.abs(value)) * rate);
-        return half.clamp(value > 0 ? 1f + factor : 1f - factor);
+        return half.multiplier(value, rate, value > 0);
     }
 
     public static float dealtMultiplier(ServerPlayer attacker, LivingEntity mob) {
@@ -121,11 +120,7 @@ public final class LevelGap {
             return 1f;
         }
 
-        float factor = (float) (Math.log1p(Math.abs(value)) * rate);
         boolean favoursPlayer = value > 0;
-        float multiplier = dealt
-                ? (favoursPlayer ? 1f + factor : 1f - factor)
-                : (favoursPlayer ? 1f - factor : 1f + factor);
-        return half.clamp(multiplier);
+        return half.multiplier(value, rate, dealt == favoursPlayer);
     }
 }

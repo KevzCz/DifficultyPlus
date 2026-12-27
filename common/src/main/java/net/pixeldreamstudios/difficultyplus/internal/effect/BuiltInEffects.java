@@ -5,16 +5,20 @@ import net.pixeldreamstudios.difficultyplus.DifficultyPlus;
 import net.pixeldreamstudios.difficultyplus.api.DifficultyPlusAPI;
 
 public final class BuiltInEffects {
+
+    public static final ResourceLocation ATTRIBUTE = id("attribute");
+    public static final ResourceLocation STATUS_EFFECT = id("status_effect");
+    public static final ResourceLocation DAMAGE_OVER_TIME = id("damage_over_time");
+
     private BuiltInEffects() {}
 
     public static void register() {
-        register("attribute", AttributeEffect::fromJson);
-        register("status_effect", StatusEffectZoneEffect::fromJson);
-        register("damage_over_time", DamageOverTimeEffect::fromJson);
+        DifficultyPlusAPI.zoneEffects().register(ATTRIBUTE, AttributeEffect::fromJson);
+        DifficultyPlusAPI.zoneEffects().register(STATUS_EFFECT, StatusEffectZoneEffect::fromJson);
+        DifficultyPlusAPI.zoneEffects().register(DAMAGE_OVER_TIME, DamageOverTimeEffect::fromJson);
     }
 
-    private static void register(String path, DifficultyPlusAPI.ZoneEffectRegistry.Factory factory) {
-        DifficultyPlusAPI.zoneEffects()
-                .register(ResourceLocation.fromNamespaceAndPath(DifficultyPlus.MOD_ID, path), factory);
+    private static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(DifficultyPlus.MOD_ID, path);
     }
 }

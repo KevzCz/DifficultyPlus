@@ -43,13 +43,16 @@ public final class AttributeEffect implements ZoneEffect {
             return null;
         }
 
-        AttributeModifier.Operation operation = parseOperation(
-                json.has("operation") ? json.get("operation").getAsString() : "ADD_VALUE");
+        AttributeModifier.Operation operation = operation(
+                json.has("operation") ? json.get("operation").getAsString() : null);
         double value = json.has("value") ? json.get("value").getAsDouble() : 0d;
         return new AttributeEffect(holder, operation, value);
     }
 
-    private static AttributeModifier.Operation parseOperation(String raw) {
+    public static AttributeModifier.Operation operation(String raw) {
+        if (raw == null) {
+            return AttributeModifier.Operation.ADD_VALUE;
+        }
         return switch (raw.toUpperCase(Locale.ROOT)) {
             case "ADD_MULTIPLIED_BASE", "MULTIPLY_BASE" -> AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
             case "ADD_MULTIPLIED_TOTAL", "MULTIPLY_TOTAL" -> AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;

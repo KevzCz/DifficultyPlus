@@ -4,6 +4,7 @@ import net.dungeon_difficulty.logic.EntityScaling;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.pixeldreamstudios.difficultyplus.internal.TaskScope;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -19,11 +20,19 @@ public final class DeferredScaling {
     }
 
     public static boolean deferIfNested(Entity entity, ServerLevel level) {
-        if (ScalingEntity.current() == null || !(entity instanceof LivingEntity)) {
+        if (!(entity instanceof LivingEntity) || !nested()) {
             return false;
         }
         WAITING.computeIfAbsent(level, ignored -> new ArrayDeque<>()).add(entity);
         return true;
+    }
+
+    private static boolean nested() {
+        return ScalingEntity.current() != null || TaskScope.CHUNK_TASK.active();
+    }
+
+    public static void forget(ServerLevel level) {
+        WAITING.remove(level);
     }
 
     public static void drain(ServerLevel level) {

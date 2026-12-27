@@ -1,14 +1,15 @@
 package net.pixeldreamstudios.difficultyplus.internal.zone;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
-import net.pixeldreamstudios.difficultyplus.api.StructureKey;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -39,7 +40,7 @@ public final class StructureLookup {
         return starts;
     }
 
-    public static Optional<StructureKey> keyAt(ServerLevel level, BlockPos pos, ResourceLocation matchedId) {
+    public static Optional<LocatedStructure> matchingAt(ServerLevel level, BlockPos pos, ResourceLocation matchedId) {
         if (matchedId == null) {
             return Optional.empty();
         }
@@ -53,13 +54,13 @@ public final class StructureLookup {
                 continue;
             }
             if (StructureContainment.contains(start, pos)) {
-                return Optional.of(StructureKey.of(id, start.getBoundingBox().getCenter()));
+                return Optional.of(LocatedStructure.of(id, start));
             }
         }
         return Optional.empty();
     }
 
-    public static Optional<StructureKey> enclosing(ServerLevel level, BlockPos pos) {
+    public static Optional<LocatedStructure> enclosing(ServerLevel level, BlockPos pos) {
         Registry<Structure> registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         for (StructureStart start : startsAt(level, pos)) {
             if (!StructureContainment.contains(start, pos)) {
@@ -67,10 +68,24 @@ public final class StructureLookup {
             }
             ResourceLocation id = registry.getKey(start.getStructure());
             if (id != null) {
-                return Optional.of(StructureKey.of(id, start.getBoundingBox().getCenter()));
+                return Optional.of(LocatedStructure.of(id, start));
             }
         }
         return Optional.empty();
+    }
+
+    public static List<Holder<Structure>> everyAt(ServerLevel level, BlockPos pos) {
+        Registry<Structure> registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        return startsAt(level, pos).stream()
+                .filter(start -> StructureContainment.contains(start, pos))
+                .map(StructureStart::getStructure)
+                .map(registry::wrapAsHolder)
+                .toList();
+    }
+
+    public static void markUnsaved(ServerLevel level, StructureStart start) {
+        ChunkPos chunk = start.getChunkPos();
+        level.getChunk(chunk.x, chunk.z, ChunkStatus.STRUCTURE_STARTS).setUnsaved(true);
     }
 
     public static Optional<StructureStart> startAt(ServerLevel level, BlockPos pos) {
